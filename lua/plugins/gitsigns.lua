@@ -44,4 +44,32 @@ return {
       map('n', '<leader>hb', gitsigns.blame_line, 'Blame line')
     end,
   },
+  config = function(_, opts)
+    require('gitsigns').setup(opts)
+
+    -- `Gitsigns blame` hangs cursor-sync autocmds on the blamed file's buffer
+    -- (group GitsignsBlame) and never removes them when the split closes. They
+    -- go on moving the original window's cursor to a saved line whenever that
+    -- buffer is entered anywhere, and once the window shows a shorter file that
+    -- fails with "Invalid cursor line: out of range" -- CodeDiff opening the
+    -- file was what surfaced it. Drop the group along with the split, however
+    -- it closes. Scheduled because gitsigns' own WinClosed autocmd in that group
+    -- restores the source window's scrollbind, wrap and folds, and deleting the
+    -- group mid-event would skip it.
+    vim.api.nvim_create_autocmd('WinClosed', {
+      group = vim.api.nvim_create_augroup('gitsigns-blame-cleanup', { clear = true }),
+      callback = function(args)
+        local win = tonumber(args.match)
+        if not (win and vim.api.nvim_win_is_valid(win)) then
+          return
+        end
+        if vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= 'gitsigns-blame' then
+          return
+        end
+        vim.schedule(function()
+          pcall(vim.api.nvim_del_augroup_by_name, 'GitsignsBlame')
+        end)
+      end,
+    })
+  end,
 }
