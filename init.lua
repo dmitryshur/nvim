@@ -10,6 +10,10 @@ end
 local rtp = vim.opt.rtp
 rtp:prepend(lazypath)
 
+-- Before lazy.setup so lualine, which loads at startup, reads this theme's
+-- colours when it sets itself up.
+vim.cmd.colorscheme 'jetbrains'
+
 require('lazy').setup {
   require 'plugins.sonokai',
   require 'plugins.neotree',

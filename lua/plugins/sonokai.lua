@@ -9,7 +9,9 @@ end
 
 return {
   'sainnhe/sonokai',
-  lazy = false,
+  -- Not the active theme (init.lua applies jetbrains). Lazy, so its config --
+  -- which ends by applying sonokai -- only runs on `:colorscheme sonokai`.
+  lazy = true,
   priority = 1000,
   config = function()
     vim.o.background = 'dark'
