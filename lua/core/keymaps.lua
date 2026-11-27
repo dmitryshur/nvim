@@ -122,6 +122,8 @@ vim.keymap.set('n', '<leader>?', function() require('telescope.builtin').keymaps
 
 vim.keymap.set('n', '<leader>gg', ':Neogit<CR>', { desc = 'Open Neogit' })
 
+vim.keymap.set('n', '<leader>m', '<cmd>RenderMarkdown toggle<CR>', { desc = 'Toggle [M]arkdown rendering' })
+
 require('core.git_pull_request').setup()
 
 -- CodeDiff lives in its own tabpage, so `:q` only peels off one window at a

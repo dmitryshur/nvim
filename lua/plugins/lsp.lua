@@ -127,7 +127,13 @@ return {
             vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
           end
 
-          map('gd', '<cmd>Telescope lsp_definitions<CR>', '[G]oto [D]efinition')
+          -- Godot's server finds no definition for anything built into the engine;
+          -- core.godot_docs opens that symbol's class reference page instead.
+          if vim.bo[event.buf].filetype == 'gdscript' then
+            map('gd', require('core.godot_docs').goto_definition, '[G]oto [D]efinition, or docs for a built-in')
+          else
+            map('gd', '<cmd>Telescope lsp_definitions<CR>', '[G]oto [D]efinition')
+          end
           -- Always a fresh textDocument/references request. <leader>r (telescope
           -- resume) is the deliberate way back to the previous picker, so gr does
           -- not need to second-guess whether you wanted the old results.
@@ -319,5 +325,12 @@ return {
         vim.lsp.config(name, server)
         vim.lsp.enable(name)
       end
+
+      -- GDScript: the Godot editor itself is the server (it listens on
+      -- 127.0.0.1:6005 while open), so it stays out of `servers`, which feeds Mason.
+      vim.lsp.config('gdscript', {
+        handlers = { ['gdscript/show_native_symbol'] = require('core.godot_docs').on_native_symbol },
+      })
+      vim.lsp.enable 'gdscript'
     end,
   }

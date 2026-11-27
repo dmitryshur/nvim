@@ -29,6 +29,7 @@ require('lazy').setup {
   require 'plugins.conform',
   require 'plugins.persistence',
   require 'plugins.harpoon',
+  require 'plugins.render_markdown',
 }
 
 require 'core.options'
