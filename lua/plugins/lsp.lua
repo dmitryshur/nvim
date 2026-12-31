@@ -332,5 +332,9 @@ return {
         handlers = { ['gdscript/show_native_symbol'] = require('core.godot_docs').on_native_symbol },
       })
       vim.lsp.enable 'gdscript'
+
+      -- Zig: zls has to match the installed Zig version, so both are installed by
+      -- hand in ~/.local/share and zls stays out of `servers`, which feeds Mason.
+      vim.lsp.enable 'zls'
     end,
   }
