@@ -4,6 +4,13 @@
 return {
   'CoreyKaylor/diffbandit.nvim',
   cmd = 'DiffBandit',
+  -- Local fixes for `:DiffBandit pr`, one patch each:
+  --   * async-pr-details: the details of the PR under the cursor came from a blocking
+  --     `gh` call, so every j / k froze for the length of a GitHub request.
+  --   * edit-pr-drafts: `e` edits an unsent comment in the K and T windows.
+  -- Lazy won't update a plugin with local changes: to update, run `git checkout .` in
+  -- its folder first, and delete a patch once upstream covers it.
+  build = 'git apply ' .. vim.fn.shellescape(vim.fn.stdpath 'config' .. '/patches') .. '/diffbandit-*.patch',
   opts = {
     -- Its own stage key goes through a command it has deprecated.
     deprecation_warnings = false,
