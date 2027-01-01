@@ -337,23 +337,17 @@ return {
       -- hand in ~/.local/share and zls stays out of `servers`, which feeds Mason.
       vim.lsp.enable 'zls'
 
-      -- Ruby: ruby-lsp has to run on the Ruby version the project pins, so it stays
-      -- out of `servers`, which feeds Mason. sapi runs it in its dev container; its
-      -- gems are mounted at the same path on both sides, so `gd` into them works.
-      -- Other projects use the one from `gem install ruby-lsp`, found through rbenv.
+      -- Ruby: ruby-lsp has to run on the Ruby version the project pins, so it is
+      -- installed per version with `gem install ruby-lsp` and found through rbenv's
+      -- shims. It stays out of `servers`, which feeds Mason.
       --
       -- `--beta` runs the 0.27 pre-release, which finds references through its index.
       -- 0.26 re-parses every file in the project on each `gr`: 8s in a repo of 11k
-      -- files. Drop the flag once 0.27 is released.
+      -- files. Drop the `cmd` override once 0.27 is released.
       vim.lsp.config('ruby_lsp', {
         cmd = function(dispatchers, config)
-          local cmd = { 'ruby-lsp', '--beta' }
-          local compose_file = vim.fs.joinpath(config.root_dir or '', 'docker-compose.dev.yaml')
-          if config.root_dir and vim.uv.fs_stat(compose_file) then
-            cmd = vim.list_extend({ 'docker', 'compose', '-f', compose_file, 'exec', '-T', 'sapi' }, cmd)
-          end
           -- rbenv picks the Ruby version from the working directory.
-          return vim.lsp.rpc.start(cmd, dispatchers, { cwd = config.root_dir })
+          return vim.lsp.rpc.start({ 'ruby-lsp', '--beta' }, dispatchers, { cwd = config.root_dir })
         end,
         -- Files of Ruby itself and of gems stay with the project's server. Many gems
         -- ship a Gemfile, which would otherwise start another server inside the gem.
