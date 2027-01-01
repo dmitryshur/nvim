@@ -143,15 +143,6 @@ local toggle_codediff = function(open_cmd)
   end
 end
 
--- Working-tree changes open in DiffBandit instead (plugins/diffbandit.lua).
-local toggle_diffbandit = function()
-  local diffbandit = require 'diffbandit'
-  if diffbandit.is_running { panel = true } then return diffbandit.close() end
-
-  local view, err = diffbandit.git_panel()
-  if not view then vim.notify(err or 'No changes', vim.log.levels.WARN, { title = 'DiffBandit' }) end
-end
-
 -- `Gitsigns blame` opens a scroll-bound split and offers no command to close it
 -- again, so closing meant `:q` from whichever side you were on. The split's buffer
 -- carries filetype `gitsigns-blame`, which is enough to find it -- searching the
@@ -166,7 +157,7 @@ local toggle_blame = function()
   vim.cmd 'Gitsigns blame'
 end
 
-vim.keymap.set('n', '<leader>gd', toggle_diffbandit, { desc = 'Toggle git diff view' })
+vim.keymap.set('n', '<leader>gd', toggle_codediff 'CodeDiff', { desc = 'Toggle git diff view' })
 vim.keymap.set('n', '<leader>gh', toggle_codediff 'CodeDiff history %', { desc = 'Toggle git history for current file' })
 vim.keymap.set('n', '<leader>gb', toggle_blame, { desc = 'Toggle git blame' })
 vim.keymap.set('n', '<leader>gr', function() require('core.git_file_diff').pick() end, { desc = 'Diff current file between commits' })

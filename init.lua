@@ -24,7 +24,6 @@ require('lazy').setup {
   require 'plugins.lsp',
   require 'plugins.blink',
   require 'plugins.codediff',
-  require 'plugins.diffbandit',
   require 'plugins.neogit',
   require 'plugins.gitsigns',
   require 'plugins.conform',
