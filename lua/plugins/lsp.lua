@@ -336,5 +336,20 @@ return {
       -- Zig: zls has to match the installed Zig version, so both are installed by
       -- hand in ~/.local/share and zls stays out of `servers`, which feeds Mason.
       vim.lsp.enable 'zls'
+
+      -- Ruby: ruby-lsp has to run on the Ruby version the project pins, so it is
+      -- installed per version with `gem install ruby-lsp` and found through rbenv's
+      -- shims. It stays out of `servers`, which feeds Mason.
+      --
+      -- `--beta` runs the 0.27 pre-release, which finds references through its index.
+      -- 0.26 re-parses every file in the project on each `gr`: 8s in a repo of 11k
+      -- files. Drop this override once 0.27 is released.
+      vim.lsp.config('ruby_lsp', {
+        cmd = function(dispatchers, config)
+          -- rbenv picks the Ruby version from the working directory.
+          return vim.lsp.rpc.start({ 'ruby-lsp', '--beta' }, dispatchers, { cwd = config.root_dir })
+        end,
+      })
+      vim.lsp.enable 'ruby_lsp'
     end,
   }

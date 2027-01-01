@@ -42,6 +42,10 @@ option.swapfile = false
 vim.o.undofile = true
 vim.opt.autoread = true
 
+-- Neovim doesn't know Slim templates (Rails views). The filetype is enough for
+-- plugins/treesitter.lua to install the parser and highlight them.
+vim.filetype.add { extension = { slim = 'slim' } }
+
 -- Keep added and removed lines distinct, with enough surrounding context to
 -- understand each hunk. Histogram produces clearer source-code diffs than the
 -- default Myers algorithm.
